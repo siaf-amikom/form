@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Merriweather:wght@400;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 :root{
   --pri:#54258A;
@@ -979,7 +979,83 @@ body.fb-dark .alert-banner{background:rgba(244,63,94,.18);border-color:rgba(251,
     render();
   };
 
-  // ===================== BOOTSTRAP =====================
+  // ===================== BOOTSTRAP (FAST PAINT + SWR SCHEMA CACHE) =====================
+
+  function readPublicSchemaCache(tok) {
+    try {
+      var raw = localStorage.getItem('SIAF_FB_SCHEMA_V1_' + String(tok || '').toLowerCase());
+      if (!raw) return null;
+      var parsed = JSON.parse(raw);
+      if (!parsed || !parsed.ts || !parsed.res || !parsed.res.form) return null;
+      if ((Date.now() - parsed.ts) > 15 * 60 * 1000) return null;
+      return parsed.res;
+    } catch (e) { return null; }
+  }
+
+  function writePublicSchemaCache(tok, res) {
+    try {
+      if (!res || !res.ok || !res.form) return;
+      // Jangan pernah cache formulir mode verifikasi Google atau status tidak terbuka
+      if (res.form.emailState && res.form.emailState.mode === 'verified') return;
+      if (!res.form.statusInfo || !res.form.statusInfo.isOpen) return;
+      localStorage.setItem('SIAF_FB_SCHEMA_V1_' + String(tok || '').toLowerCase(), JSON.stringify({ ts: Date.now(), res: res }));
+    } catch (e) {}
+  }
+
+  function clearPublicSchemaCache(tok) {
+    try { localStorage.removeItem('SIAF_FB_SCHEMA_V1_' + String(tok || '').toLowerCase()); } catch (e) {}
+  }
+
+  function ensureDynamicFont(fontName) {
+    if (!fontName || fontName === 'Plus Jakarta Sans' || document.getElementById('siafDynFont')) return;
+    var fontMap = {
+      'Inter': 'Inter:wght@400;500;600;700;800',
+      'Poppins': 'Poppins:wght@400;600;700',
+      'Merriweather': 'Merriweather:wght@400;700',
+      'JetBrains Mono': 'JetBrains+Mono:wght@400;600'
+    };
+    if (!fontMap[fontName]) return;
+    var lk = document.createElement('link');
+    lk.id = 'siafDynFont';
+    lk.rel = 'stylesheet';
+    lk.href = 'https://fonts.googleapis.com/css2?family=' + fontMap[fontName] + '&display=swap';
+    document.head.appendChild(lk);
+  }
+
+  function applyFormResponse(res, fromCache) {
+    if (!res || !res.ok || !res.form) {
+      clearPublicSchemaCache(TOKEN);
+      renderStatusView(
+        'err',
+        '!',
+        (res && res.title) || 'Formulir Tidak Ditemukan',
+        (res && (res.message || res.error)) || 'Tautan formulir tidak valid atau sudah dihapus.'
+      );
+      return;
+    }
+    var hasUserInput = Object.keys(appState.answers).length > 0 || Object.keys(appState.files).length > 0 || Boolean(appState.respondentEmail);
+    var isOpenNow = Boolean(res.form.statusInfo && res.form.statusInfo.isOpen);
+    if (!fromCache && appState.form && hasUserInput && isOpenNow) {
+      // Tetap perbarui status/metadata tanpa menghapus jawaban yang sedang diketik responden
+      appState.form.statusInfo = res.form.statusInfo;
+      appState.form.settings = res.form.settings;
+      writePublicSchemaCache(TOKEN, res);
+      return;
+    }
+    appState.form = res.form;
+    if (!appState.submissionKey) appState.submissionKey = makeSubmissionKey();
+    ensureDynamicFont(res.form.theme && res.form.theme.fontFamily);
+    applyTheme(res.form.theme);
+    document.title = (res.form.title || 'Formulir') + ' | SIAF';
+    if (res.form.sections && res.form.sections.length > 0) {
+      appState.visitedStack = [res.form.sections[0].sectionId];
+    }
+    if (!fromCache) {
+      if (isOpenNow) writePublicSchemaCache(TOKEN, res);
+      else clearPublicSchemaCache(TOKEN);
+    }
+    render();
+  }
 
   function boot() {
     if (!RESOLVED_API_URL) {
@@ -1000,27 +1076,18 @@ body.fb-dark .alert-banner{background:rgba(244,63,94,.18);border-color:rgba(251,
       );
       return;
     }
+
+    var cachedRes = readPublicSchemaCache(TOKEN);
+    if (cachedRes) {
+      applyFormResponse(cachedRes, true);
+    }
+
     apiGetForm(TOKEN, 0)
       .then(function (res) {
-        if (!res || !res.ok || !res.form) {
-          renderStatusView(
-            'err',
-            '!',
-            (res && res.title) || 'Formulir Tidak Ditemukan',
-            (res && (res.message || res.error)) || 'Tautan formulir tidak valid atau sudah dihapus.'
-          );
-          return;
-        }
-        appState.form = res.form;
-        appState.submissionKey = makeSubmissionKey();
-        applyTheme(res.form.theme);
-        document.title = (res.form.title || 'Formulir') + ' | SIAF';
-        if (res.form.sections && res.form.sections.length > 0) {
-          appState.visitedStack = [res.form.sections[0].sectionId];
-        }
-        render();
+        applyFormResponse(res, false);
       })
       .catch(function (err) {
+        if (cachedRes && appState.form) return;
         renderStatusView(
           'err',
           '!',
