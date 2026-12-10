@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Formulir SIAF | Universitas AMIKOM Yogyakarta</title>
+<link rel="dns-prefetch" href="https://script.google.com">
+<link rel="dns-prefetch" href="https://script.googleusercontent.com">
+<link rel="preconnect" href="https://script.google.com" crossorigin>
+<link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Merriweather:wght@400;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --pri:#54258A;
+  --pri-rgb:84,37,138;
+  --bg:#F4F1FA;
+  --card:#FFFFFF;
+  --inp-bg:#FFFFFF;
+  --txt:#1F192D;
+  --muted:#6C637D;
+  --border:rgba(var(--pri-rgb),.16);
+  --border-strong:rgba(var(--pri-rgb),.28);
+  --rad:14px;
+  --font:'Plus Jakarta Sans','Inter',system-ui,-apple-system,'Segoe UI',Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;min-height:100vh;background:var(--bg);color:var(--txt);font-family:var(--font);-webkit-font-smoothing:antialiased;line-height:1.5}
+body.fb-soft{
+  --bg:color-mix(in srgb, var(--pri) 9%, #FAF8FE);
+  --card:color-mix(in srgb, var(--pri) 2.5%, #FFFFFF);
+  --inp-bg:#FFFFFF;
+  --border:rgba(var(--pri-rgb),.18);
+  --border-strong:rgba(var(--pri-rgb),.32);
+}
+body.fb-dark{
+  --bg:#120E1C;
+  --card:#1D172B;
+  --inp-bg:#151122;
+  --txt:#F3EFFB;
+  --muted:#B0A5C4;
+  --border:rgba(255,255,255,.12);
+  --border-strong:rgba(255,255,255,.22);
+  color-scheme:dark;
+}
+.page-shell{max-width:740px;margin:0 auto;padding:24px 16px 56px}
+
+/* Integrated Header Hero — menyatu, tanpa kartu putih terpisah */
+.hero-card{position:relative;overflow:hidden;border-radius:var(--rad);min-height:204px;display:flex;flex-direction:column;justify-content:flex-end;padding:28px 26px;color:#fff;isolation:isolate;box-shadow:0 14px 36px rgba(20,12,42,.16);margin-bottom:16px}
+.hero-blur{position:absolute;inset:-24px;background-size:cover;background-position:center;filter:blur(26px) saturate(1.2);transform:scale(1.14);z-index:0}
+.hero-img{position:absolute;inset:0;background-size:cover;background-repeat:no-repeat;z-index:1;opacity:.94}
+.hero-fallback{position:absolute;inset:0;z-index:1}
+.hero-scrim{position:absolute;inset:0;z-index:2}
+.hero-content{position:relative;z-index:3}
+.hero-eyebrow{font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:rgba(255,255,255,.86);margin-bottom:8px;text-shadow:0 1px 6px rgba(0,0,0,.25)}
+.hero-title{margin:0 0 8px;font-size:clamp(21px,3.8vw,28px);font-weight:800;line-height:1.22;letter-spacing:-.02em;color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.3)}
+.hero-desc{margin:0;font-size:14px;line-height:1.6;color:rgba(255,255,255,.92);white-space:pre-wrap;text-shadow:0 1px 8px rgba(0,0,0,.28)}
+
+/* Progress */
+.prog-card{background:var(--card);border:1px solid var(--border);border-radius:var(--rad);padding:14px 18px;margin-bottom:14px;box-shadow:0 4px 14px rgba(24,14,48,.04)}
+.prog-top{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12.5px;font-weight:700;color:var(--pri);margin-bottom:8px;font-variant-numeric:tabular-nums}
+body.fb-dark .prog-top{color:#d8c4ff}
+.prog-track{height:6px;background:rgba(var(--pri-rgb),.14);border-radius:999px;overflow:hidden}
+body.fb-dark .prog-track{background:rgba(255,255,255,.1)}
+.prog-fill{height:100%;background:var(--pri);border-radius:999px;transition:width .25s ease}
+
+/* Cards */
+.sec-card,.q-card,.status-card{background:var(--card);border:1px solid var(--border);border-radius:var(--rad);padding:20px 22px;margin-bottom:12px;box-shadow:0 4px 16px rgba(24,14,48,.04)}
+body.fb-dark .sec-card,body.fb-dark .q-card,body.fb-dark .status-card,body.fb-dark .prog-card{box-shadow:0 8px 24px rgba(0,0,0,.26)}
+.sec-card{border-top:4px solid var(--pri)}
+.sec-card h2{margin:0 0 4px;font-size:17px;font-weight:800;color:var(--txt);letter-spacing:-.01em}
+.sec-card p{margin:0;font-size:13.5px;color:var(--muted);line-height:1.55;white-space:pre-wrap}
+
+.q-card.has-err{border-color:#dc2626;box-shadow:0 0 0 3px rgba(220,38,38,.12)}
+.q-title{font-size:15px;font-weight:700;color:var(--txt);margin:0 0 4px;line-height:1.42}
+.q-req{color:#dc2626;margin-left:4px;font-weight:800}
+.q-desc{font-size:13px;color:var(--muted);margin:0 0 12px;line-height:1.52}
+.q-err{margin-top:8px;font-size:12.5px;font-weight:600;color:#dc2626}
+body.fb-dark .q-err,body.fb-dark .q-req{color:#fca5a5}
+
+.inp,.txt,.sel{width:100%;padding:11px 13px;border-radius:calc(var(--rad) * 0.65);border:1.5px solid var(--border);background:var(--inp-bg);color:var(--txt);font:inherit;font-size:14px;line-height:1.45;transition:border-color .15s ease,box-shadow .15s ease}
+.inp::placeholder,.txt::placeholder{color:var(--muted);opacity:.78}
+.inp:hover,.txt:hover,.sel:hover{border-color:var(--border-strong)}
+.inp:focus,.txt:focus,.sel:focus{outline:none;border-color:var(--pri);box-shadow:0 0 0 3px rgba(var(--pri-rgb),.18)}
+.txt{min-height:102px;resize:vertical}
+body.fb-dark .sel option{background:#1b1629;color:#f4f0fc}
+
+.opt-list{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.opt-item{display:flex;align-items:center;gap:11px;min-height:44px;padding:10px 13px;border-radius:calc(var(--rad) * 0.65);border:1.5px solid var(--border);background:var(--inp-bg);cursor:pointer;transition:border-color .14s ease,background .14s ease;font-size:14px;color:var(--txt)}
+.opt-item:hover{border-color:var(--pri)}
+.opt-item.selected{border-color:var(--pri);background:rgba(var(--pri-rgb),.09)}
+body.fb-dark .opt-item.selected{background:rgba(var(--pri-rgb),.22)}
+.opt-item input{accent-color:var(--pri);width:17px;height:17px;flex-shrink:0;margin:0}
+
+.scale-wrap{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+.scale-btn{min-width:42px;height:42px;padding:0 10px;border-radius:10px;border:1.5px solid var(--border);background:var(--inp-bg);color:var(--txt);font:inherit;font-weight:700;font-size:14px;font-variant-numeric:tabular-nums;cursor:pointer;transition:all .14s ease}
+.scale-btn:hover{border-color:var(--pri);color:var(--pri)}
+.scale-btn.active{background:var(--pri);border-color:var(--pri);color:#fff;box-shadow:0 6px 14px rgba(var(--pri-rgb),.26)}
+.scale-lbl{font-size:12.5px;color:var(--muted)}
+
+.upload-zone{border:1.5px dashed rgba(var(--pri-rgb),.45);border-radius:calc(var(--rad) * 0.75);padding:18px 16px;text-align:center;background:rgba(var(--pri-rgb),.04)}
+body.fb-dark .upload-zone{background:rgba(var(--pri-rgb),.12);border-color:rgba(var(--pri-rgb),.65)}
+.file-chip{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border-radius:10px;border:1px solid var(--border);background:var(--inp-bg);margin-top:8px;font-size:12.5px;font-variant-numeric:tabular-nums}
+
+.nav-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:18px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:10px 20px;border-radius:calc(var(--rad) * 0.75);border:1.5px solid var(--border);background:var(--card);color:var(--txt);font:inherit;font-size:14px;font-weight:700;white-space:nowrap;cursor:pointer;text-decoration:none;transition:all .15s ease}
+.btn:hover{border-color:var(--pri);color:var(--pri)}
+.btn.primary{background:var(--pri);border-color:var(--pri);color:#fff;box-shadow:0 8px 20px rgba(var(--pri-rgb),.26)}
+.btn.primary:hover{filter:brightness(1.07);color:#fff}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+
+.status-card{text-align:center;padding:36px 24px}
+.status-icon{width:54px;height:54px;border-radius:16px;margin:0 auto 14px;display:grid;place-items:center;font-size:24px;font-weight:800}
+.status-icon.ok{background:#ecfdf5;color:#059669}
+.status-icon.warn{background:#fffbeb;color:#d97706}
+.status-icon.err{background:#fef2f2;color:#dc2626}
+body.fb-dark .status-icon.ok{background:rgba(16,185,129,.18);color:#6ee7b7}
+body.fb-dark .status-icon.warn{background:rgba(245,158,11,.18);color:#fcd34d}
+body.fb-dark .status-icon.err{background:rgba(244,63,94,.18);color:#fda4af}
+.status-card h2{margin:0 0 8px;font-size:20px;font-weight:800;letter-spacing:-.01em}
+.status-card p{margin:0 auto;max-width:48ch;font-size:14px;color:var(--muted);line-height:1.6}
+.receipt-box{margin-top:16px;padding:13px 16px;border-radius:12px;background:rgba(var(--pri-rgb),.07);border:1px solid var(--border);font-size:13px;display:inline-block;text-align:left;font-variant-numeric:tabular-nums;line-height:1.6}
+body.fb-dark .receipt-box{background:rgba(var(--pri-rgb),.18)}
+.receipt-copy-ok{color:#047857;margin-top:4px;font-weight:600}
+body.fb-dark .receipt-copy-ok{color:#6ee7b7}
+
+.review-row{padding:11px 0;border-bottom:1px solid var(--border)}
+.review-row:last-child{border-bottom:none}
+.review-q{font-size:12px;font-weight:700;color:var(--muted)}
+.review-a{font-size:14px;color:var(--txt);margin-top:3px;white-space:pre-wrap}
+
+.foot-note{text-align:center;margin-top:28px;font-size:12px;color:var(--muted)}
+.alert-banner{padding:12px 15px;border-radius:12px;background:#fff1f2;border:1px solid #fecdd3;color:#9f1239;font-size:13px;font-weight:600;margin-bottom:12px}
+body.fb-dark .alert-banner{background:rgba(244,63,94,.18);border-color:rgba(251,113,133,.36);color:#fda4af}
+
+.loading-spinner{width:38px;height:38px;border-radius:50%;border:3.5px solid rgba(var(--pri-rgb),.18);border-top-color:var(--pri);margin:0 auto 14px;animation:fbSpin .75s linear infinite}
+@keyframes fbSpin{to{transform:rotate(360deg)}}
+
+@media(max-width:600px){
+  .page-shell{padding:14px 12px 40px}
+  .hero-card{padding:22px 18px;min-height:176px}
+  .sec-card,.q-card{padding:16px}
+  .btn{padding:10px 16px;font-size:13.5px}
+}
+</style>
+<script src="/_aistudio-iframe.js?v=b4dec409"></script></head>
+<body>
+<div class="page-shell" id="appRoot">
+  <div class="status-card">
+    <div class="loading-spinner" aria-hidden="true"></div>
+    <h2>Memuat Formulir...</h2>
+    <p>Mohon tunggu sebentar, sistem sedang menyiapkan formulir SIAF.</p>
+  </div>
+</div>
+
+<script>
+(function () {
+  // =========================================================================
+  // KONFIGURASI WAJIB (ISI 1 KALI SAJA SEBELUM UPLOAD KE GITHUB PAGES)
+  // 1. Ganti teks di bawah dengan URL Web App Google Apps Script SIAF (/exec)
+  //    Contoh: 'https://script.google.com/macros/s/AKfycbxxxxxxxxxxxxxxxxxxxxxxxx/exec'
+  // 2. Upload file ini ke repo GitHub Pages "form" dengan DUA nama:
+  //    - index.html (untuk tautan ?token=...)
+  //    - 404.html   (agar tautan singkat otomatis /form/<slug-acara> langsung terbuka)
+  // =========================================================================
+  var SIAF_API_URL = 'https://script.google.com/macros/s/AKfycbx77FkbxG4x2QF0Q6cfIda2n3_KYCuKxdmbQsC0YFrTs4NWtYXyOeznHcOx0Z5ZvdlHCg/exec';
+
+  var APPS_SCRIPT_EXEC_RE = /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]{10,180}\/exec$/i;
+  var ALLOWED_FONTS = ['Plus Jakarta Sans', 'Inter', 'Poppins', 'Merriweather', 'JetBrains Mono'];
+  var DANGEROUS_EXTS = ['exe','bat','cmd','com','msi','sh','bash','ps1','vbs','js','mjs','cjs','html','htm','xhtml','svg','php','jsp','asp','aspx','jar','scr','dll'];
+
+  function normalizeAppsScriptUrl(raw) {
+    var u = String(raw || '').trim();
+    if (!u) return '';
+    return u
+      .replace(/^https:\/\/script\.google\.com\/a\/macros\/[^\/]+\/macros\/s\//i, 'https://script.google.com/macros/s/')
+      .replace(/^https:\/\/script\.google\.com\/a\/macros\/[^\/]+\/s\//i, 'https://script.google.com/macros/s/')
+      .split('?')[0]
+      .split('#')[0];
+  }
+
+  function resolveFormToken(searchParams, pathname, hashValue) {
+    var clean = function (raw) {
+      return String(raw || '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 120);
+    };
+    // 1. Kompatibilitas penuh tautan lama (?token=...)
+    var fromQuery = clean(searchParams && searchParams.get('token'));
+    if (fromQuery) return fromQuery;
+    // 2. Path singkat GitHub Pages: /form/<slug-acara>
+    var rawSegments = String(pathname || '')
+      .split('/')
+      .map(function (seg) {
+        try { return decodeURIComponent(seg); } catch (ignore) { return seg; }
+      })
+      .map(function (seg) { return seg.trim(); })
+      .filter(Boolean);
+    var segments = rawSegments.filter(function (seg) { return !/\.(html?|php|aspx?)$/i.test(seg); });
+    if (segments.length >= 2) {
+      var fromSub = clean(segments[segments.length - 1]);
+      if (fromSub) return fromSub;
+    } else if (segments.length === 1 && segments[0].toLowerCase() !== 'form' && segments[0].toLowerCase() !== 'forms') {
+      var fromRoot = clean(segments[0]);
+      if (fromRoot) return fromRoot;
+    }
+    // 3. Fallback hash (#<slug-acara>)
+    return clean(String(hashValue || '').replace(/^#\/?/, ''));
+  }
+
+  var URL_PARAMS = new URLSearchParams(window.location.search || '');
+  var TOKEN = resolveFormToken(URL_PARAMS, window.location.pathname, window.location.hash);
+  var CONFIGURED_API_URL = normalizeAppsScriptUrl(SIAF_API_URL);
+  var QUERY_API_URL = normalizeAppsScriptUrl(URL_PARAMS.get('api') || '');
+  var RESOLVED_API_URL = APPS_SCRIPT_EXEC_RE.test(CONFIGURED_API_URL)
+    ? CONFIGURED_API_URL
+    : (APPS_SCRIPT_EXEC_RE.test(QUERY_API_URL) ? QUERY_API_URL : '');
+
+  var appState = {
+    token: TOKEN,
+    form: null,
+    visitedStack: [],
+    answers: {},
+    files: {},
+    respondentEmail: '',
+    errors: {},
+    globalError: '',
+    inReview: false,
+    submitting: false,
+    submissionKey: '',
+    result: null
+  };
+
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function safeHex(hex, fallback) {
+    return /^#[0-9a-fA-F]{6}$/.test(String(hex || '').trim()) ? String(hex).trim() : fallback;
+  }
+
+  function safeImageUrl(raw) {
+    var s = String(raw || '').trim();
+    if (!s) return '';
+    if (/^data:image\/(?:png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=\s]+$/i.test(s)) return s;
+    if (/^https:\/\/lh3\.googleusercontent\.com\/[A-Za-z0-9_=%?&/.-]+$/i.test(s)) return s;
+    return '';
+  }
+
+  function safeHref(raw) {
+    var s = String(raw || '').trim();
+    if (/^https:\/\/(script\.google\.com|accounts\.google\.com)\//i.test(s)) return s;
+    return '';
+  }
+
+  function hexToRgbTriplet(hex) {
+    var clean = String(hex || '').replace('#', '').trim();
+    if (clean.length === 3) clean = clean[0] + clean[0] + clean[1] + clean[1] + clean[2] + clean[2];
+    if (!/^[0-9a-fA-F]{6}$/.test(clean)) return '84,37,138';
+    return parseInt(clean.slice(0, 2), 16) + ',' + parseInt(clean.slice(2, 4), 16) + ',' + parseInt(clean.slice(4, 6), 16);
+  }
+
+  function makeSubmissionKey() {
+    return 'SUB-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+  }
+
+  function fetchWithTimeout(url, options, timeoutMs) {
+    var controller = typeof AbortController === 'function' ? new AbortController() : null;
+    var timer = controller ? setTimeout(function () { controller.abort(); }, timeoutMs || 18000) : null;
+    var opts = controller ? Object.assign({}, options, { signal: controller.signal }) : options;
+    return fetch(url, opts).finally(function () {
+      if (timer) clearTimeout(timer);
+    });
+  }
+
+  // Pemanggilan API Google Apps Script TANPA cookie Google (credentials: 'omit') -> 100% bebas error multi-login!
+  function apiGetForm(token, retryCount) {
+    var url = RESOLVED_API_URL + '?api=form-info&token=' + encodeURIComponent(token) + '&_t=' + Date.now();
+    return fetchWithTimeout(url, {
+      method: 'GET',
+      credentials: 'omit',
+      redirect: 'follow',
+      cache: 'no-store'
+    }, 18000).then(function (res) {
+      return res.text().then(function (text) {
+        var data = null;
+        try { data = JSON.parse(text); } catch (ignore) {}
+        if (!res.ok || !data || typeof data !== 'object') {
+          throw new Error('Server SIAF belum merespons data formulir. Pastikan Code.gs, FormBuilder.gs, & FormResponse.gs terbaru sudah di-deploy.');
+        }
+        return data;
+      });
+    }).catch(function (err) {
+      if ((retryCount || 0) < 1 && (!err || err.name === 'AbortError' || err instanceof TypeError)) {
+        return apiGetForm(token, (retryCount || 0) + 1);
+      }
+      if (err && err.name === 'AbortError') {
+        throw new Error('Koneksi ke server SIAF terlalu lama merespons. Silakan tekan Muat Ulang.');
+      }
+      throw err;
+    });
+  }
+
+  function apiPostSubmit(payload) {
+    return fetchWithTimeout(RESOLVED_API_URL, {
+      method: 'POST',
+      credentials: 'omit',
+      redirect: 'follow',
+      cache: 'no-store',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(Object.assign({ action: 'form-submit' }, payload))
+    }, 35000).then(function (res) {
+      return res.text().then(function (text) {
+        var data = null;
+        try { data = JSON.parse(text); } catch (ignore) {}
+        if (!res.ok || !data || typeof data !== 'object') {
+          throw new Error('Gagal mengirim jawaban ke server SIAF. Periksa koneksi internet Anda lalu coba lagi.');
+        }
+        if (data.ok === false) {
+          throw new Error(data.error || 'Jawaban gagal disimpan.');
+        }
+        return data;
+      });
+    }).catch(function (err) {
+      if (err && err.name === 'AbortError') {
+        throw new Error('Pengiriman melebihi batas waktu. Jika melampirkan file besar, coba kompres file atau kirim ulang.');
+      }
+      throw err;
+    });
+  }
+
+  function applyTheme(theme) {
+    var th = theme || {};
+    var root = document.documentElement;
+    var pri = safeHex(th.primaryColor, '#54258A');
+    var rgb = hexToRgbTriplet(pri);
+    var mode = th.colorMode || 'light';
+    var isDark = mode === 'dark';
+    var isSoft = mode === 'soft';
+
+    document.body.classList.toggle('fb-dark', isDark);
+    document.body.classList.toggle('fb-soft', isSoft);
+    root.style.setProperty('--pri', pri);
+    root.style.setProperty('--pri-rgb', rgb);
+    if (isDark) {
+      root.style.setProperty('--bg', '#120E1C');
+      root.style.setProperty('--card', '#1D172B');
+    } else if (isSoft) {
+      root.style.setProperty('--bg', 'rgba(' + rgb + ', 0.08)');
+      root.style.setProperty('--card', '#FFFFFF');
+    } else {
+      root.style.setProperty('--bg', safeHex(th.bgColor, '#F4F1FA'));
+      root.style.setProperty('--card', safeHex(th.cardColor, '#FFFFFF'));
+    }
+    var radNum = Number(th.radius !== undefined ? th.radius : 14);
+    var clampedRad = isNaN(radNum) ? 14 : Math.max(0, Math.min(28, radNum));
+    root.style.setProperty('--rad', clampedRad + 'px');
+    var safeFont = ALLOWED_FONTS.indexOf(String(th.fontFamily || '')) !== -1 ? String(th.fontFamily) : 'Plus Jakarta Sans';
+    root.style.setProperty('--font', "'" + safeFont + "', 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif");
+  }
+
+  function renderHero(form) {
+    var th = form.theme || {};
+    var pri = safeHex(th.primaryColor, '#54258A');
+    var rgb = hexToRgbTriplet(pri);
+    var rawImg = (form.headerImage && (form.headerImage.dataUrl || form.headerImage.fallbackUrl)) || (th && th.headerImageData) || '';
+    var img = safeImageUrl(rawImg);
+    var focalY = Math.max(0, Math.min(100, Number(th.headerFocalY !== undefined ? th.headerFocalY : 50) || 50));
+    var ov = Math.max(0.2, Math.min(0.85, Number(th.headerOverlayOpacity || 56) / 100));
+    var style = th.headerStyle || 'cinematic_blur';
+
+    var scrim = style === 'gradient_merge'
+      ? 'linear-gradient(180deg, rgba(14,10,26,' + (ov * 0.42).toFixed(2) + ') 0%, rgba(' + rgb + ',0.92) 100%)'
+      : (style === 'clean_banner'
+        ? 'linear-gradient(180deg, rgba(12,8,24,' + (ov * 0.18).toFixed(2) + ') 0%, rgba(12,8,24,' + Math.min(0.82, ov + 0.14).toFixed(2) + ') 100%)'
+        : 'linear-gradient(180deg, rgba(12,8,24,' + (ov * 0.34).toFixed(2) + ') 0%, rgba(12,8,24,' + Math.min(0.92, ov + 0.26).toFixed(2) + ') 100%)');
+
+    return (
+      '<header class="hero-card" style="background:' + pri + '">' +
+        (img
+          ? (style === 'cinematic_blur' ? '<div class="hero-blur" style="background-image:url(\'' + esc(img) + '\')"></div>' : '') +
+            '<div class="hero-img" style="background-image:url(\'' + esc(img) + '\');background-position:center ' + focalY + '%"></div>'
+          : '<div class="hero-fallback" style="background:radial-gradient(circle at 86% 14%, rgba(255,255,255,.24), transparent 52%), linear-gradient(135deg, ' + pri + ' 0%, #1b0f32 100%)"></div>') +
+        '<div class="hero-scrim" style="background:' + scrim + '"></div>' +
+        '<div class="hero-content">' +
+          '<div class="hero-eyebrow">SIAF · Universitas AMIKOM Yogyakarta</div>' +
+          '<h1 class="hero-title">' + esc(form.title || 'Formulir') + '</h1>' +
+          (form.description ? '<p class="hero-desc">' + esc(form.description) + '</p>' : '') +
+        '</div>' +
+      '</header>'
+    );
+  }
+
+  function findQuestion(qId) {
+    if (!appState.form || !Array.isArray(appState.form.questions)) return null;
+    return appState.form.questions.find(function (x) { return x.questionId === qId; }) || null;
+  }
+
+  function resolveNextSectionId(curSecId) {
+    var f = appState.form;
+    var secIdx = f.sections.findIndex(function (s) { return s.sectionId === curSecId; });
+    if (secIdx === -1) return 'SUBMIT';
+    var sec = f.sections[secIdx];
+    var qs = f.questions.filter(function (q) { return q.sectionId === curSecId; });
+    var branchTarget = null;
+    qs.forEach(function (q) {
+      if (q.type !== 'multiple_choice' && q.type !== 'dropdown') return;
+      var ans = appState.answers[q.questionId];
+      if (!ans) return;
+      var matched = (q.options || []).find(function (o) { return String(o.text || '').trim() === String(ans).trim(); });
+      if (matched && matched.targetSection && matched.targetSection !== 'NEXT') {
+        branchTarget = matched.targetSection;
+      }
+    });
+    var next = branchTarget || sec.afterSectionTarget || 'NEXT';
+    if (next === 'SUBMIT') return 'SUBMIT';
+    if (next === 'NEXT') {
+      return (secIdx + 1 < f.sections.length) ? f.sections[secIdx + 1].sectionId : 'SUBMIT';
+    }
+    var exists = f.sections.some(function (s) { return s.sectionId === next; });
+    return exists ? next : 'SUBMIT';
+  }
+
+  function validateEmailField() {
+    var emState = appState.form.emailState || {};
+    if (emState.mode !== 'respondent_input') return '';
+    var val = String(appState.respondentEmail || '').trim().toLowerCase();
+    if ((emState.required || emState.oneResponsePerEmail) && !val) {
+      return 'Alamat email wajib diisi.';
+    }
+    if (!val) return '';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)) {
+      return 'Format alamat email tidak valid.';
+    }
+    var dom = val.split('@')[1] || '';
+    var allowed = Array.isArray(emState.allowedDomains) ? emState.allowedDomains.slice() : [];
+    if (emState.restrictAmikomDomain && allowed.indexOf('amikom.ac.id') === -1) allowed.push('amikom.ac.id');
+    if (allowed.length > 0) {
+      var ok = allowed.some(function (a) { return dom === a || dom.endsWith('.' + a); });
+      if (!ok) return 'Gunakan alamat email dengan domain @' + allowed.join(', @') + '.';
+    }
+    return '';
+  }
+
+  function validateQuestion(q) {
+    var val = q.validation || {};
+    var customErr = String(val.customError || '').trim();
+    if (q.type === 'checkbox') {
+      var arr = Array.isArray(appState.answers[q.questionId]) ? appState.answers[q.questionId] : [];
+      if (q.required && arr.length === 0) return 'Pertanyaan ini wajib dipilih.';
+      if (arr.length > 0) {
+        if (val.enabled && val.selectRule) {
+          var selCount = Number(val.selectCount || 0);
+          if (selCount > 0) {
+            if (val.selectRule === 'at_least' && arr.length < selCount) return customErr || ('Pilih minimal ' + selCount + ' opsi.');
+            if (val.selectRule === 'at_most' && arr.length > selCount) return customErr || ('Pilih maksimal ' + selCount + ' opsi.');
+            if (val.selectRule === 'exact' && arr.length !== selCount) return customErr || ('Pilih tepat ' + selCount + ' opsi.');
+          }
+        }
+        if (Number(val.minSelect || 0) > 0 && arr.length < Number(val.minSelect)) return customErr || ('Minimal pilih ' + val.minSelect + ' opsi.');
+        if (Number(val.maxSelect || 0) > 0 && arr.length > Number(val.maxSelect)) return customErr || ('Maksimal pilih ' + val.maxSelect + ' opsi.');
+      }
+      return '';
+    }
+    if (q.type === 'file_upload') {
+      var fl = Array.isArray(appState.files[q.questionId]) ? appState.files[q.questionId] : [];
+      if (q.required && fl.length === 0) return 'Lampiran file wajib diunggah.';
+      return '';
+    }
+    var s = String(appState.answers[q.questionId] || '').trim();
+    if (q.required && !s) return 'Pertanyaan ini wajib diisi.';
+    if (!s) return '';
+    if (q.type === 'short_text' || q.type === 'paragraph') {
+      if (val.enabled && val.valType) {
+        var vType = String(val.valType || '');
+        var vOp = String(val.valOp || '');
+        var vArg = String(val.valArg !== undefined && val.valArg !== null ? val.valArg : '').trim();
+        if (vType === 'number') {
+          var nVal = Number(s);
+          if (isNaN(nVal)) return customErr || 'Harus berupa angka.';
+          var tNum = Number(vArg);
+          if (vOp === 'gt' && vArg !== '' && !isNaN(tNum) && !(nVal > tNum)) return customErr || ('Harus lebih besar dari ' + tNum + '.');
+          if (vOp === 'gte' && vArg !== '' && !isNaN(tNum) && !(nVal >= tNum)) return customErr || ('Harus lebih besar atau sama dengan ' + tNum + '.');
+          if (vOp === 'lt' && vArg !== '' && !isNaN(tNum) && !(nVal < tNum)) return customErr || ('Harus kurang dari ' + tNum + '.');
+          if (vOp === 'lte' && vArg !== '' && !isNaN(tNum) && !(nVal <= tNum)) return customErr || ('Harus kurang dari atau sama dengan ' + tNum + '.');
+          if (vOp === 'eq' && vArg !== '' && !isNaN(tNum) && !(nVal === tNum)) return customErr || ('Harus sama dengan ' + tNum + '.');
+          if (vOp === 'neq' && vArg !== '' && !isNaN(tNum) && !(nVal !== tNum)) return customErr || ('Tidak boleh sama dengan ' + tNum + '.');
+          if (vOp === 'whole' && Math.floor(nVal) !== nVal) return customErr || 'Harus berupa bilangan bulat.';
+        } else if (vType === 'text') {
+          if (vOp === 'contains' && vArg && s.toLowerCase().indexOf(vArg.toLowerCase()) === -1) return customErr || ('Harus berisi "' + vArg + '".');
+          if (vOp === 'not_contains' && vArg && s.toLowerCase().indexOf(vArg.toLowerCase()) !== -1) return customErr || ('Tidak boleh berisi "' + vArg + '".');
+          if (vOp === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s)) return customErr || 'Format alamat email tidak valid.';
+          if (vOp === 'url' && !/^https?:\/\/[^\s]+$/i.test(s)) return customErr || 'Tautan harus diawali http:// atau https://.';
+        } else if (vType === 'length') {
+          var lim = Number(vArg || 0);
+          if (lim > 0) {
+            if (vOp === 'max_len' && s.length > lim) return customErr || ('Maksimal ' + lim + ' karakter.');
+            if (vOp === 'min_len' && s.length < lim) return customErr || ('Minimal ' + lim + ' karakter.');
+          }
+        }
+      }
+      if (Number(val.minLength || 0) > 0 && s.length < Number(val.minLength)) return customErr || ('Minimal ' + val.minLength + ' karakter.');
+      if (Number(val.maxLength || 0) > 0 && s.length > Number(val.maxLength)) return customErr || ('Maksimal ' + val.maxLength + ' karakter.');
+      if (val.textRule === 'number' && isNaN(Number(s))) return customErr || 'Harus berupa angka.';
+      if (val.textRule === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s)) return customErr || 'Format email tidak valid.';
+      if (val.textRule === 'url' && !/^https?:\/\/[^\s]+$/i.test(s)) return customErr || 'Tautan harus diawali http:// atau https://.';
+    }
+    return '';
+  }
+
+  function validateCurrentSection() {
+    var errs = {};
+    var curSecId = appState.visitedStack[appState.visitedStack.length - 1];
+    if (appState.visitedStack.length === 1) {
+      var emErr = validateEmailField();
+      if (emErr) errs.__email = emErr;
+    }
+    var qs = appState.form.questions.filter(function (q) { return q.sectionId === curSecId; });
+    qs.forEach(function (q) {
+      var e = validateQuestion(q);
+      if (e) errs[q.questionId] = e;
+    });
+    appState.errors = errs;
+    return Object.keys(errs).length === 0;
+  }
+
+  function renderStatusView(iconCls, iconTxt, title, msg, extraHtml) {
+    var root = document.getElementById('appRoot');
+    var hero = appState.form ? renderHero(appState.form) : '';
+    root.innerHTML =
+      hero +
+      '<div class="status-card">' +
+        '<div class="status-icon ' + esc(iconCls) + '">' + esc(iconTxt) + '</div>' +
+        '<h2>' + esc(title) + '</h2>' +
+        '<p>' + esc(msg) + '</p>' +
+        (extraHtml || '') +
+      '</div>' +
+      '<div class="foot-note">SIAF Form Builder · Universitas AMIKOM Yogyakarta</div>';
+  }
+
+  function render() {
+    var f = appState.form;
+    if (!f) return;
+
+    if (appState.result) {
+      var r = appState.result;
+      renderStatusView(
+        'ok',
+        '✓',
+        'Jawaban Berhasil Dikirim',
+        r.message || 'Terima kasih! Jawaban Anda telah tercatat.',
+        '<div class="receipt-box">' +
+          '<div><b>ID Respons:</b> ' + esc(r.responseId || '-') + '</div>' +
+          '<div><b>Waktu Kirim:</b> ' + esc(r.submittedAtLabel || '-') + '</div>' +
+          (r.copyEmailSent ? '<div class="receipt-copy-ok">Salinan jawaban telah dikirim ke <b>' + esc(r.respondentEmail) + '</b>.</div>' : '') +
+        '</div>' +
+        (r.allowSubmitAnother ? '<div style="margin-top:18px"><button type="button" class="btn primary" onclick="SIAF_FormResp_reset()">Kirim Jawaban Lain</button></div>' : '')
+      );
+      return;
+    }
+
+    var st = f.statusInfo || {};
+    if (!st.isOpen) {
+      var icon = st.code === 'SCHEDULED' ? '🗓' : '🔒';
+      var cls = st.code === 'SCHEDULED' ? 'warn' : 'err';
+      renderStatusView(cls, icon, 'Formulir ' + (st.label || 'Tidak Tersedia'), st.message || 'Formulir ini sedang tidak menerima jawaban.');
+      return;
+    }
+
+    var emState = f.emailState || {};
+    if (emState.mode === 'verified' && !emState.verifiedOk) {
+      var verifyTarget = safeHref(emState.appsScriptUrl) || safeHref(emState.accountChooserUrl);
+      var chooserTarget = safeHref(emState.accountChooserUrl);
+      renderStatusView(
+        'warn',
+        '🔐',
+        'Verifikasi Akun Google Diperlukan',
+        emState.verifiedError || 'Silakan masuk menggunakan akun Google yang berhak mengakses formulir ini.',
+        (verifyTarget
+          ? '<div style="margin-top:18px;display:flex;justify-content:center;gap:10px;flex-wrap:wrap">' +
+              '<a class="btn primary" href="' + esc(verifyTarget) + '">Lanjutkan Verifikasi Akun Google →</a>' +
+              (chooserTarget && chooserTarget !== verifyTarget ? '<a class="btn" href="' + esc(chooserTarget) + '">Pilih Akun (@amikom.ac.id)</a>' : '') +
+            '</div>'
+          : '')
+      );
+      return;
+    }
+
+    if (emState.mode === 'verified' && emState.alreadyResponded) {
+      renderStatusView(
+        'ok',
+        '✓',
+        'Anda Sudah Mengisi Formulir Ini',
+        'Akun ' + (emState.verifiedEmail || '') + ' sudah tercatat mengirimkan jawaban. Formulir ini dibatasi satu respons per alamat email.'
+      );
+      return;
+    }
+
+    if (appState.inReview) {
+      renderReviewStep();
+      return;
+    }
+
+    var curSecId = appState.visitedStack[appState.visitedStack.length - 1];
+    var curSec = f.sections.find(function (s) { return s.sectionId === curSecId; }) || f.sections[0];
+    if (!curSec) {
+      renderStatusView('warn', '!', 'Formulir Kosong', 'Formulir ini belum memiliki pertanyaan.');
+      return;
+    }
+    var curIdx = f.sections.indexOf(curSec);
+    var totalSec = f.sections.length;
+    var pct = Math.min(100, Math.max(8, Math.round(((curIdx + 1) / totalSec) * 100)));
+    var nextTarget = resolveNextSectionId(curSec.sectionId);
+    var isLast = (nextTarget === 'SUBMIT');
+    var qs = f.questions.filter(function (q) { return q.sectionId === curSec.sectionId; });
+
+    var html = renderHero(f);
+
+    if (appState.globalError) {
+      html += '<div class="alert-banner">' + esc(appState.globalError) + '</div>';
+    }
+
+    if (f.settings && f.settings.showProgressBar !== false && totalSec > 1) {
+      html +=
+        '<div class="prog-card">' +
+          '<div class="prog-top"><span>' + esc(curSec.title) + '</span><span>Bagian ' + (curIdx + 1) + ' dari ' + totalSec + '</span></div>' +
+          '<div class="prog-track"><div class="prog-fill" style="width:' + pct + '%"></div></div>' +
+        '</div>';
+    }
+
+    var hasCustomSecMeta = !!(curSec.description && String(curSec.description).trim()) ||
+      (String(curSec.title || '').trim() !== '' && String(curSec.title || '').trim() !== 'Bagian 1 — Informasi Dasar');
+    if (totalSec > 1 || hasCustomSecMeta) {
+      html +=
+        '<div class="sec-card">' +
+          '<h2>' + esc(curSec.title) + '</h2>' +
+          (curSec.description ? '<p>' + esc(curSec.description) + '</p>' : '') +
+        '</div>';
+    }
+
+    if (appState.visitedStack.length === 1 && emState.mode === 'respondent_input') {
+      var emErr = appState.errors.__email || '';
+      var reqEm = emState.required || emState.oneResponsePerEmail;
+      var domHint = emState.restrictAmikomDomain
+        ? 'Wajib menggunakan domain @amikom.ac.id.'
+        : (emState.allowedDomains && emState.allowedDomains.length ? 'Domain diizinkan: @' + emState.allowedDomains.join(', @') : 'Masukkan alamat email aktif Anda.');
+      html +=
+        '<div class="q-card' + (emErr ? ' has-err' : '') + '">' +
+          '<div class="q-title">Alamat Email' + (reqEm ? '<span class="q-req">*</span>' : '') + '</div>' +
+          '<div class="q-desc">' + esc(domHint) + '</div>' +
+          '<input type="email" autocomplete="email" class="inp" value="' + esc(appState.respondentEmail) + '" placeholder="nama@amikom.ac.id" oninput="SIAF_FormResp_setEmail(this.value)">' +
+          (emErr ? '<div class="q-err">' + esc(emErr) + '</div>' : '') +
+        '</div>';
+    }
+
+    html += qs.map(function (q) {
+      var err = appState.errors[q.questionId] || '';
+      var val = appState.answers[q.questionId];
+      var safeQid = esc(q.questionId);
+      var ctrl = '';
+
+      if (q.type === 'short_text') {
+        var qvShort = q.validation || {};
+        var isEmRule = qvShort.textRule === 'email' || (qvShort.enabled && qvShort.valType === 'text' && qvShort.valOp === 'email');
+        var isUrlRule = qvShort.textRule === 'url' || (qvShort.enabled && qvShort.valType === 'text' && qvShort.valOp === 'url');
+        var isNumRule = qvShort.textRule === 'number' || (qvShort.enabled && qvShort.valType === 'number');
+        var inpType = isEmRule ? 'email' : (isUrlRule ? 'url' : 'text');
+        ctrl = '<input type="' + inpType + '"' + (isNumRule ? ' inputmode="decimal"' : '') + ' class="inp" value="' + esc(val || '') + '" placeholder="Jawaban Anda..." oninput="SIAF_FormResp_setAns(\'' + safeQid + '\',this.value)">';
+      } else if (q.type === 'paragraph') {
+        ctrl = '<textarea class="txt" placeholder="Tuliskan jawaban lengkap Anda..." oninput="SIAF_FormResp_setAns(\'' + safeQid + '\',this.value)">' + esc(val || '') + '</textarea>';
+      } else if (q.type === 'multiple_choice') {
+        ctrl = '<div class="opt-list">' + (q.options || []).map(function (o, oIdx) {
+          var sel = String(val || '') === String(o.text || '');
+          return '<label class="opt-item' + (sel ? ' selected' : '') + '"><input type="radio" name="q_' + safeQid + '" ' + (sel ? 'checked' : '') + ' onchange="SIAF_FormResp_setBranchOpt(\'' + safeQid + '\',' + oIdx + ')"><span>' + esc(o.text) + '</span></label>';
+        }).join('') + '</div>';
+      } else if (q.type === 'checkbox') {
+        var arr = Array.isArray(val) ? val : [];
+        ctrl = '<div class="opt-list">' + (q.options || []).map(function (o, oIdx) {
+          var chk = arr.indexOf(o.text) !== -1;
+          return '<label class="opt-item' + (chk ? ' selected' : '') + '"><input type="checkbox" ' + (chk ? 'checked' : '') + ' onchange="SIAF_FormResp_toggleCheckOpt(\'' + safeQid + '\',' + oIdx + ',this.checked)"><span>' + esc(o.text) + '</span></label>';
+        }).join('') + '</div>';
+      } else if (q.type === 'dropdown') {
+        ctrl = '<select class="sel" onchange="SIAF_FormResp_setBranchAns(\'' + safeQid + '\',this.value)"><option value="">-- Pilih jawaban --</option>' +
+          (q.options || []).map(function (o) {
+            return '<option value="' + esc(o.text) + '"' + (String(val || '') === String(o.text || '') ? ' selected' : '') + '>' + esc(o.text) + '</option>';
+          }).join('') +
+        '</select>';
+      } else if (q.type === 'date') {
+        ctrl = '<input type="date" class="inp" value="' + esc(val || '') + '" onchange="SIAF_FormResp_setAns(\'' + safeQid + '\',this.value)">';
+      } else if (q.type === 'time') {
+        ctrl = '<input type="time" class="inp" value="' + esc(val || '') + '" onchange="SIAF_FormResp_setAns(\'' + safeQid + '\',this.value)">';
+      } else if (q.type === 'linear_scale') {
+        var sMin = Number((q.validation && q.validation.scaleMin !== undefined) ? q.validation.scaleMin : 1);
+        var sMax = Number((q.validation && q.validation.scaleMax) || 5);
+        var btns = '';
+        for (var n = sMin; n <= sMax; n++) {
+          var act = String(val || '') === String(n);
+          btns += '<button type="button" class="scale-btn' + (act ? ' active' : '') + '" onclick="SIAF_FormResp_setBranchAns(\'' + safeQid + '\',\'' + n + '\')">' + n + '</button>';
+        }
+        ctrl = '<div class="scale-wrap">' +
+          (q.validation && q.validation.minLabel ? '<span class="scale-lbl">' + esc(q.validation.minLabel) + '</span>' : '') +
+          btns +
+          (q.validation && q.validation.maxLabel ? '<span class="scale-lbl">' + esc(q.validation.maxLabel) + '</span>' : '') +
+        '</div>';
+      } else if (q.type === 'file_upload') {
+        var qv = q.validation || {};
+        var maxF = Math.max(1, Math.min(5, Number(qv.maxFiles || 1)));
+        var maxMb = Math.max(0.5, Math.min(8, Number(qv.maxSizeMb || 5)));
+        var exts = Array.isArray(qv.allowedExtensions) && qv.allowedExtensions.length ? qv.allowedExtensions : ['pdf', 'png', 'jpg', 'jpeg'];
+        exts = exts.filter(function (x) { return DANGEROUS_EXTS.indexOf(String(x || '').toLowerCase()) === -1; });
+        var picked = Array.isArray(appState.files[q.questionId]) ? appState.files[q.questionId] : [];
+        ctrl =
+          '<div class="upload-zone">' +
+            '<label class="btn primary" style="padding:8px 16px;font-size:13px;cursor:pointer">Pilih File' +
+              '<input type="file" ' + (maxF > 1 ? 'multiple' : '') + ' accept="' + esc(exts.map(function (x) { return '.' + x; }).join(',')) + '" style="display:none" onchange="SIAF_FormResp_pickFiles(\'' + safeQid + '\',this)">' +
+            '</label>' +
+            '<div style="font-size:12px;color:var(--muted);margin-top:8px">Format: ' + esc(exts.join(', ').toUpperCase()) + ' · Maks. ' + maxF + ' file (' + maxMb + ' MB/file)</div>' +
+          '</div>' +
+          picked.map(function (fl, idx) {
+            return '<div class="file-chip"><span>📎 <b>' + esc(fl.name) + '</b> (' + (fl.size / 1024 / 1024).toFixed(2) + ' MB)</span><button type="button" class="btn" style="padding:4px 9px;font-size:12px" onclick="SIAF_FormResp_removeFile(\'' + safeQid + '\',' + idx + ')">Hapus</button></div>';
+          }).join('');
+      }
+
+      return (
+        '<div class="q-card' + (err ? ' has-err' : '') + '">' +
+          '<div class="q-title">' + esc(q.title) + (q.required ? '<span class="q-req">*</span>' : '') + '</div>' +
+          (q.description ? '<div class="q-desc">' + esc(q.description) + '</div>' : '') +
+          ctrl +
+          (err ? '<div class="q-err">' + esc(err) + '</div>' : '') +
+        '</div>'
+      );
+    }).join('');
+
+    var nextLabel = isLast
+      ? (f.settings && f.settings.showReviewStep !== false ? 'Tinjau & Kirim →' : 'Kirim Formulir ✓')
+      : 'Berikutnya →';
+
+    html +=
+      '<div class="nav-bar">' +
+        (appState.visitedStack.length > 1
+          ? '<button type="button" class="btn" onclick="SIAF_FormResp_back()">← Sebelumnya</button>'
+          : '<span></span>') +
+        '<button type="button" class="btn primary" ' + (appState.submitting ? 'disabled' : '') + ' onclick="SIAF_FormResp_next()">' + (appState.submitting ? 'Mengirim...' : nextLabel) + '</button>' +
+      '</div>' +
+      '<div class="foot-note">SIAF Form Builder · Universitas AMIKOM Yogyakarta</div>';
+
+    document.getElementById('appRoot').innerHTML = html;
+  }
+
+  function renderReviewStep() {
+    var f = appState.form;
+    var visitedSet = {};
+    appState.visitedStack.forEach(function (sid) { visitedSet[sid] = true; });
+    var visitedQs = f.questions.filter(function (q) { return !!visitedSet[q.sectionId]; });
+
+    var rowsHtml = '';
+    if (f.emailState && f.emailState.mode !== 'none') {
+      var emVal = f.emailState.mode === 'verified' ? f.emailState.verifiedEmail : appState.respondentEmail;
+      rowsHtml += '<div class="review-row"><div class="review-q">Alamat Email</div><div class="review-a">' + esc(emVal || '-') + '</div></div>';
+    }
+    rowsHtml += visitedQs.map(function (q) {
+      var ans = '';
+      if (q.type === 'file_upload') {
+        var fl = appState.files[q.questionId] || [];
+        ans = fl.map(function (x) { return x.name; }).join(', ') || '-';
+      } else if (Array.isArray(appState.answers[q.questionId])) {
+        ans = appState.answers[q.questionId].join(', ') || '-';
+      } else {
+        ans = appState.answers[q.questionId] || '-';
+      }
+      return '<div class="review-row"><div class="review-q">' + esc(q.title) + '</div><div class="review-a">' + esc(ans) + '</div></div>';
+    }).join('');
+
+    var html = renderHero(f) +
+      (appState.globalError ? '<div class="alert-banner">' + esc(appState.globalError) + '</div>' : '') +
+      '<div class="sec-card"><h2>Konfirmasi & Tinjau Jawaban</h2><p>Periksa kembali jawaban Anda sebelum dikirimkan ke sistem SIAF.</p></div>' +
+      '<div class="q-card">' + rowsHtml + '</div>' +
+      '<div class="nav-bar">' +
+        '<button type="button" class="btn" ' + (appState.submitting ? 'disabled' : '') + ' onclick="SIAF_FormResp_exitReview()">← Ubah Jawaban</button>' +
+        '<button type="button" class="btn primary" ' + (appState.submitting ? 'disabled' : '') + ' onclick="SIAF_FormResp_submitFinal()">' + (appState.submitting ? 'Mengirim Jawaban...' : 'Kirim Jawaban Sekarang ✓') + '</button>' +
+      '</div>' +
+      '<div class="foot-note">SIAF Form Builder · Universitas AMIKOM Yogyakarta</div>';
+
+    document.getElementById('appRoot').innerHTML = html;
+  }
+
+  // ===================== EVENT HANDLERS =====================
+
+  window.SIAF_FormResp_setEmail = function (v) {
+    appState.respondentEmail = v;
+    delete appState.errors.__email;
+  };
+  window.SIAF_FormResp_setAns = function (qId, v) {
+    appState.answers[qId] = v;
+    delete appState.errors[qId];
+  };
+  window.SIAF_FormResp_setBranchAns = function (qId, v) {
+    appState.answers[qId] = v;
+    delete appState.errors[qId];
+    render();
+  };
+  window.SIAF_FormResp_setBranchOpt = function (qId, oIdx) {
+    var q = findQuestion(qId);
+    if (!q || !q.options || !q.options[oIdx]) return;
+    appState.answers[qId] = String(q.options[oIdx].text || '');
+    delete appState.errors[qId];
+    render();
+  };
+  window.SIAF_FormResp_toggleCheckOpt = function (qId, oIdx, checked) {
+    var q = findQuestion(qId);
+    if (!q || !q.options || !q.options[oIdx]) return;
+    var text = String(q.options[oIdx].text || '');
+    var arr = Array.isArray(appState.answers[qId]) ? appState.answers[qId].slice() : [];
+    if (checked && arr.indexOf(text) === -1) arr.push(text);
+    if (!checked) arr = arr.filter(function (x) { return x !== text; });
+    appState.answers[qId] = arr;
+    delete appState.errors[qId];
+    render();
+  };
+  window.SIAF_FormResp_pickFiles = function (qId, input) {
+    var q = findQuestion(qId);
+    if (!q || !input || !input.files) return;
+    var qv = q.validation || {};
+    var maxF = Math.max(1, Math.min(5, Number(qv.maxFiles || 1)));
+    var maxMb = Math.max(0.5, Math.min(8, Number(qv.maxSizeMb || 5)));
+    var exts = Array.isArray(qv.allowedExtensions) && qv.allowedExtensions.length ? qv.allowedExtensions : ['pdf', 'png', 'jpg', 'jpeg'];
+    exts = exts.map(function (x) { return String(x || '').toLowerCase().replace(/^\./, ''); }).filter(function (x) { return x && DANGEROUS_EXTS.indexOf(x) === -1; });
+    var cur = Array.isArray(appState.files[qId]) ? appState.files[qId].slice() : [];
+
+    var picked = Array.prototype.slice.call(input.files);
+    if (cur.length + picked.length > maxF) {
+      appState.errors[qId] = 'Maksimal ' + maxF + ' file untuk pertanyaan ini.';
+      input.value = '';
+      render();
+      return;
+    }
+
+    var pending = picked.length;
+    picked.forEach(function (file) {
+      var dot = file.name.lastIndexOf('.');
+      var ext = dot !== -1 ? file.name.slice(dot + 1).toLowerCase() : '';
+      if (!ext || DANGEROUS_EXTS.indexOf(ext) !== -1 || exts.indexOf(ext) === -1) {
+        appState.errors[qId] = 'Format file "' + file.name + '" tidak diizinkan.';
+        pending--;
+        if (pending === 0) render();
+        return;
+      }
+      if (file.size > maxMb * 1024 * 1024) {
+        appState.errors[qId] = 'Ukuran "' + file.name + '" melebihi batas ' + maxMb + ' MB.';
+        pending--;
+        if (pending === 0) render();
+        return;
+      }
+      var reader = new FileReader();
+      reader.onload = function () {
+        cur.push({ name: file.name, size: file.size, type: file.type, dataUrl: reader.result });
+        appState.files[qId] = cur;
+        delete appState.errors[qId];
+        pending--;
+        if (pending === 0) render();
+      };
+      reader.onerror = function () {
+        appState.errors[qId] = 'Gagal membaca file "' + file.name + '".';
+        pending--;
+        if (pending === 0) render();
+      };
+      reader.readAsDataURL(file);
+    });
+    input.value = '';
+  };
+  window.SIAF_FormResp_removeFile = function (qId, idx) {
+    var cur = Array.isArray(appState.files[qId]) ? appState.files[qId].slice() : [];
+    cur.splice(idx, 1);
+    appState.files[qId] = cur;
+    render();
+  };
+
+  window.SIAF_FormResp_back = function () {
+    if (appState.visitedStack.length > 1) {
+      appState.visitedStack.pop();
+      appState.errors = {};
+      appState.globalError = '';
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
+  window.SIAF_FormResp_next = function () {
+    appState.globalError = '';
+    if (!validateCurrentSection()) {
+      render();
+      return;
+    }
+    var curSecId = appState.visitedStack[appState.visitedStack.length - 1];
+    var nextId = resolveNextSectionId(curSecId);
+    if (nextId === 'SUBMIT') {
+      if (appState.form.settings && appState.form.settings.showReviewStep !== false) {
+        appState.inReview = true;
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        window.SIAF_FormResp_submitFinal();
+      }
+      return;
+    }
+    if (appState.visitedStack.indexOf(nextId) !== -1) {
+      appState.globalError = 'Terdeteksi perputaran bagian formulir yang tidak valid. Hubungi admin formulir.';
+      render();
+      return;
+    }
+    appState.visitedStack.push(nextId);
+    appState.errors = {};
+    render();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  window.SIAF_FormResp_exitReview = function () {
+    appState.inReview = false;
+    appState.globalError = '';
+    render();
+  };
+
+  window.SIAF_FormResp_submitFinal = function () {
+    if (appState.submitting) return;
+    appState.submitting = true;
+    appState.globalError = '';
+    if (!appState.submissionKey) appState.submissionKey = makeSubmissionKey();
+    render();
+
+    var visitedSet = {};
+    appState.visitedStack.forEach(function (sid) { visitedSet[sid] = true; });
+    var filteredAnswers = {};
+    var filteredFiles = {};
+    appState.form.questions.forEach(function (q) {
+      if (!visitedSet[q.sectionId]) return;
+      if (q.type === 'file_upload') {
+        if (appState.files[q.questionId]) filteredFiles[q.questionId] = appState.files[q.questionId];
+      } else if (appState.answers[q.questionId] !== undefined) {
+        filteredAnswers[q.questionId] = appState.answers[q.questionId];
+      }
+    });
+
+    var payload = {
+      token: appState.form.token,
+      submissionKey: appState.submissionKey,
+      respondentEmail: appState.respondentEmail,
+      answers: filteredAnswers,
+      files: filteredFiles
+    };
+
+    apiPostSubmit(payload)
+      .then(function (res) {
+        appState.submitting = false;
+        appState.result = res || { ok: true, message: 'Jawaban berhasil dikirim.' };
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      })
+      .catch(function (err) {
+        appState.submitting = false;
+        appState.globalError = (err && err.message) ? err.message : String(err);
+        render();
+      });
+  };
+
+  window.SIAF_FormResp_reset = function () {
+    appState.answers = {};
+    appState.files = {};
+    appState.errors = {};
+    appState.globalError = '';
+    appState.inReview = false;
+    appState.result = null;
+    appState.submissionKey = makeSubmissionKey();
+    appState.visitedStack = [appState.form.sections[0].sectionId];
+    render();
+  };
+
+  // ===================== BOOTSTRAP =====================
+
+  function boot() {
+    if (!RESOLVED_API_URL) {
+      renderStatusView(
+        'err',
+        '!',
+        'Halaman Formulir Belum Dikonfigurasi',
+        'Admin SIAF perlu mengisi konstanta SIAF_API_URL pada file index.html dan 404.html di GitHub Pages dengan URL Web App Google Apps Script (/exec).'
+      );
+      return;
+    }
+    if (!TOKEN) {
+      renderStatusView(
+        'err',
+        '!',
+        'Tautan Formulir Tidak Valid',
+        'Kode formulir tidak ditemukan pada alamat URL. Silakan buka tautan resmi atau pindai QR Code dari panitia.'
+      );
+      return;
+    }
+    apiGetForm(TOKEN, 0)
+      .then(function (res) {
+        if (!res || !res.ok || !res.form) {
+          renderStatusView(
+            'err',
+            '!',
+            (res && res.title) || 'Formulir Tidak Ditemukan',
+            (res && (res.message || res.error)) || 'Tautan formulir tidak valid atau sudah dihapus.'
+          );
+          return;
+        }
+        appState.form = res.form;
+        appState.submissionKey = makeSubmissionKey();
+        applyTheme(res.form.theme);
+        document.title = (res.form.title || 'Formulir') + ' | SIAF';
+        if (res.form.sections && res.form.sections.length > 0) {
+          appState.visitedStack = [res.form.sections[0].sectionId];
+        }
+        render();
+      })
+      .catch(function (err) {
+        renderStatusView(
+          'err',
+          '!',
+          'Gagal Memuat Formulir',
+          (err && err.message) ? err.message : String(err),
+          '<div style="margin-top:18px"><button type="button" class="btn primary" onclick="location.reload()">↻ Muat Ulang</button></div>'
+        );
+      });
+  }
+
+  boot();
+})();
+</script>
+</body>
+</html>
