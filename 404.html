@@ -135,6 +135,13 @@ body.fb-dark .receipt-copy-ok{color:#6ee7b7}
 .foot-note{text-align:center;margin-top:28px;font-size:12px;color:var(--muted)}
 .alert-banner{padding:12px 15px;border-radius:12px;background:#fff1f2;border:1px solid #fecdd3;color:#9f1239;font-size:13px;font-weight:600;margin-bottom:12px}
 body.fb-dark .alert-banner{background:rgba(244,63,94,.18);border-color:rgba(251,113,133,.36);color:#fda4af}
+.quota-banner{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:11px 15px;border-radius:var(--rad);background:rgba(var(--pri-rgb),.08);border:1px solid rgba(var(--pri-rgb),.26);color:var(--txt);font-size:13px;margin-bottom:12px;font-variant-numeric:tabular-nums}
+.quota-banner b{color:var(--pri)}
+.quota-banner.low{background:#fffbeb;border-color:#fde68a;color:#92400e}
+.quota-banner.low b{color:#b45309}
+body.fb-dark .quota-banner{background:rgba(var(--pri-rgb),.18);border-color:rgba(var(--pri-rgb),.42)}
+body.fb-dark .quota-banner.low{background:rgba(245,158,11,.16);border-color:rgba(251,191,36,.35);color:#fde68a}
+body.fb-dark .quota-banner.low b{color:#fcd34d}
 
 .loading-spinner{width:38px;height:38px;border-radius:50%;border:3.5px solid rgba(var(--pri-rgb),.18);border-top-color:var(--pri);margin:0 auto 14px;animation:fbSpin .75s linear infinite}
 @keyframes fbSpin{to{transform:rotate(360deg)}}
@@ -567,9 +574,11 @@ body.fb-dark .alert-banner{background:rgba(244,63,94,.18);border-color:rgba(251,
 
     var st = f.statusInfo || {};
     if (!st.isOpen) {
-      var icon = st.code === 'SCHEDULED' ? '🗓' : '🔒';
-      var cls = st.code === 'SCHEDULED' ? 'warn' : 'err';
-      renderStatusView(cls, icon, 'Formulir ' + (st.label || 'Tidak Tersedia'), st.message || 'Formulir ini sedang tidak menerima jawaban.');
+      var isQuotaFull = st.code === 'QUOTA_FULL';
+      var icon = isQuotaFull ? '🎟' : (st.code === 'SCHEDULED' ? '🗓' : '🔒');
+      var cls = (isQuotaFull || st.code === 'SCHEDULED') ? 'warn' : 'err';
+      var stTitle = isQuotaFull ? 'Kuota Formulir Penuh' : ('Formulir ' + (st.label || 'Tidak Tersedia'));
+      renderStatusView(cls, icon, stTitle, st.message || 'Formulir ini sedang tidak menerima jawaban.');
       return;
     }
 
@@ -626,6 +635,16 @@ body.fb-dark .alert-banner{background:rgba(244,63,94,.18);border-color:rgba(251,
       html += '<div class="alert-banner">' + esc(appState.globalError) + '</div>';
     }
 
+    if (st.quotaEnabled && f.settings && f.settings.showRemainingQuota !== false && Number(st.maxResponses) > 0) {
+      var remQuota = Math.max(0, Number(st.remainingQuota != null ? st.remainingQuota : (st.maxResponses - (st.responseCount || 0))));
+      var lowQuota = remQuota <= Math.max(3, Math.ceil(Number(st.maxResponses) * 0.1));
+      html +=
+        '<div class="quota-banner' + (lowQuota ? ' low' : '') + '">' +
+          '<span>Kuota peserta tersedia</span>' +
+          '<b>Sisa ' + remQuota + ' dari ' + Number(st.maxResponses) + ' kursi</b>' +
+        '</div>';
+    }
+
     if (f.settings && f.settings.showProgressBar !== false && totalSec > 1) {
       html +=
         '<div class="prog-card">' +
@@ -654,7 +673,7 @@ body.fb-dark .alert-banner{background:rgba(244,63,94,.18);border-color:rgba(251,
         '<div class="q-card' + (emErr ? ' has-err' : '') + '">' +
           '<div class="q-title">Alamat Email' + (reqEm ? '<span class="q-req">*</span>' : '') + '</div>' +
           '<div class="q-desc">' + esc(domHint) + '</div>' +
-          '<input type="email" autocomplete="email" class="inp" value="' + esc(appState.respondentEmail) + '" placeholder="nama@amikom.ac.id" oninput="SIAF_FormResp_setEmail(this.value)">' +
+          '<input type="email" autocomplete="email" class="inp" value="' + esc(appState.respondentEmail) + '" placeholder="' + (emState.restrictAmikomDomain ? 'nama@amikom.ac.id' : 'nama@email.com') + '" oninput="SIAF_FormResp_setEmail(this.value)">' +
           (emErr ? '<div class="q-err">' + esc(emErr) + '</div>' : '') +
         '</div>';
     }
@@ -996,9 +1015,9 @@ body.fb-dark .alert-banner{background:rgba(244,63,94,.18);border-color:rgba(251,
   function writePublicSchemaCache(tok, res) {
     try {
       if (!res || !res.ok || !res.form) return;
-      // Jangan pernah cache formulir mode verifikasi Google atau status tidak terbuka
-      if (res.form.emailState && res.form.emailState.mode === 'verified') return;
-      if (!res.form.statusInfo || !res.form.statusInfo.isOpen) return;
+      // Jangan pernah cache formulir mode verifikasi Google, berkuota, atau status tidak terbuka
+      if (res.form.emailState && res.form.emailState.mode === 'verified') { clearPublicSchemaCache(tok); return; }
+      if (!res.form.statusInfo || !res.form.statusInfo.isOpen || res.form.statusInfo.quotaEnabled) { clearPublicSchemaCache(tok); return; }
       localStorage.setItem('SIAF_FB_SCHEMA_V1_' + String(tok || '').toLowerCase(), JSON.stringify({ ts: Date.now(), res: res }));
     } catch (e) {}
   }
