@@ -427,8 +427,10 @@ body.fb-dark .cd-banner.critical .cd-banner-sub,body.fb-dark .cd-banner.critical
     var rgb = hexToRgbTriplet(pri);
     var rawImg = (form.headerImage && (form.headerImage.dataUrl || form.headerImage.fallbackUrl)) || (th && th.headerImageData) || '';
     var img = safeImageUrl(rawImg);
-    var focalY = Math.max(0, Math.min(100, Number(th.headerFocalY !== undefined ? th.headerFocalY : 50) || 50));
-    var ov = Math.max(0.2, Math.min(0.85, Number(th.headerOverlayOpacity || 56) / 100));
+    var rawFocal = Number(th.headerFocalY !== undefined && th.headerFocalY !== '' ? th.headerFocalY : 50);
+    var focalY = Math.max(0, Math.min(100, isNaN(rawFocal) ? 50 : rawFocal));
+    var rawOv = Number(th.headerOverlayOpacity !== undefined && th.headerOverlayOpacity !== '' ? th.headerOverlayOpacity : 56);
+    var ov = Math.max(0.2, Math.min(0.85, (isNaN(rawOv) ? 56 : rawOv) / 100));
     var style = th.headerStyle || 'cinematic_blur';
 
     var scrim = style === 'gradient_merge'
@@ -1168,6 +1170,12 @@ body.fb-dark .cd-banner.critical .cd-banner-sub,body.fb-dark .cd-banner.critical
       .then(function (res) {
         appState.submitting = false;
         appState.result = res || { ok: true, message: 'Jawaban berhasil dikirim.' };
+        clearPublicSchemaCache(TOKEN);
+        if (appState.form && appState.form.statusInfo && appState.form.statusInfo.quotaEnabled && Number(appState.form.statusInfo.maxResponses) > 0) {
+          var curCnt = Number(appState.form.statusInfo.responseCount || 0) + 1;
+          appState.form.statusInfo.responseCount = curCnt;
+          appState.form.statusInfo.remainingQuota = Math.max(0, Number(appState.form.statusInfo.maxResponses) - curCnt);
+        }
         render();
         window.scrollTo({ top: 0, behavior: 'smooth' });
       })
@@ -1186,7 +1194,9 @@ body.fb-dark .cd-banner.critical .cd-banner-sub,body.fb-dark .cd-banner.critical
     appState.inReview = false;
     appState.result = null;
     appState.submissionKey = makeSubmissionKey();
-    appState.visitedStack = [appState.form.sections[0].sectionId];
+    appState.visitedStack = (appState.form && appState.form.sections && appState.form.sections.length)
+      ? [appState.form.sections[0].sectionId]
+      : [];
     render();
   };
 
