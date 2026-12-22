@@ -13,6 +13,43 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<script>
+// =========================================================================
+// KONFIGURASI WAJIB (ISI 1 KALI SAJA SEBELUM UPLOAD KE GITHUB PAGES)
+// 1. Ganti teks di bawah dengan URL Web App Google Apps Script SIAF (/exec)
+//    Contoh: 'https://script.google.com/macros/s/AKfycbxxxxxxxxxxxxxxxxxxxxxxxx/exec'
+// 2. Upload file ini ke repo GitHub Pages "form" dengan DUA nama:
+//    - index.html (untuk tautan ?token=...)
+//    - 404.html   (agar tautan singkat otomatis /form/<slug-acara> langsung terbuka)
+// =========================================================================
+window.SIAF_API_URL = 'https://script.google.com/macros/s/AKfycbx77FkbxG4x2QF0Q6cfIda2n3_KYCuKxdmbQsC0YFrTs4NWtYXyOeznHcOx0Z5ZvdlHCg/exec';
+(function(){
+  try {
+    var re = /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]{10,180}\/exec$/i;
+    var norm = function(u){ return String(u||'').trim().replace(/^https:\/\/script\.google\.com\/a\/macros\/[^\/]+\/macros\/s\//i,'https://script.google.com/macros/s/').replace(/^https:\/\/script\.google\.com\/a\/macros\/[^\/]+\/s\//i,'https://script.google.com/macros/s/').split('?')[0].split('#')[0]; };
+    var sp = new URLSearchParams(window.location.search || '');
+    var cfg = norm(window.SIAF_API_URL);
+    var qApi = norm(sp.get('api') || '');
+    var apiUrl = re.test(cfg) ? cfg : (re.test(qApi) ? qApi : '');
+    var cl = function(r){ return String(r||'').replace(/[^a-zA-Z0-9_-]/g,'').slice(0,120); };
+    var tok = cl(sp.get('token'));
+    if (!tok) {
+      var segs = String(window.location.pathname||'').split('/').map(function(s){ try{return decodeURIComponent(s).trim();}catch(e){return s.trim();} }).filter(function(s){ return s && !/\.(html?|php|aspx?)$/i.test(s); });
+      if (segs.length >= 2) tok = cl(segs[segs.length - 1]);
+      else if (segs.length === 1 && segs[0].toLowerCase() !== 'form' && segs[0].toLowerCase() !== 'forms') tok = cl(segs[0]);
+    }
+    if (!tok) tok = cl(String(window.location.hash||'').replace(/^#\/?/,''));
+    if (apiUrl && tok && typeof fetch === 'function') {
+      var ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+      var tm = ctrl ? setTimeout(function(){ ctrl.abort(); }, 15000) : null;
+      var url = apiUrl + '?api=form-info&token=' + encodeURIComponent(tok);
+      var prom = fetch(url, ctrl ? { method:'GET', credentials:'omit', redirect:'follow', cache:'no-store', signal: ctrl.signal } : { method:'GET', credentials:'omit', redirect:'follow', cache:'no-store' })
+        .finally(function(){ if (tm) clearTimeout(tm); });
+      window.__SIAF_EARLY_FETCH = { token: tok, apiUrl: apiUrl, promise: prom };
+    }
+  } catch (e) {}
+})();
+</script>
 <style>
 :root{
   --pri:#54258A;
@@ -226,15 +263,7 @@ body.fb-dark .cd-banner.critical .cd-banner-sub,body.fb-dark .cd-banner.critical
 
 <script>
 (function () {
-  // =========================================================================
-  // KONFIGURASI WAJIB (ISI 1 KALI SAJA SEBELUM UPLOAD KE GITHUB PAGES)
-  // 1. Ganti teks di bawah dengan URL Web App Google Apps Script SIAF (/exec)
-  //    Contoh: 'https://script.google.com/macros/s/AKfycbxxxxxxxxxxxxxxxxxxxxxxxx/exec'
-  // 2. Upload file ini ke repo GitHub Pages "form" dengan DUA nama:
-  //    - index.html (untuk tautan ?token=...)
-  //    - 404.html   (agar tautan singkat otomatis /form/<slug-acara> langsung terbuka)
-  // =========================================================================
-  var SIAF_API_URL = 'https://script.google.com/macros/s/AKfycbx77FkbxG4x2QF0Q6cfIda2n3_KYCuKxdmbQsC0YFrTs4NWtYXyOeznHcOx0Z5ZvdlHCg/exec';
+  var SIAF_API_URL = window.SIAF_API_URL || 'PASTE_URL_WEB_APP_EXEC_SIAF_DISINI';
 
   var APPS_SCRIPT_EXEC_RE = /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]{10,180}\/exec$/i;
   var ALLOWED_FONTS = ['Plus Jakarta Sans', 'Inter', 'Poppins', 'Merriweather', 'JetBrains Mono'];
@@ -353,13 +382,20 @@ body.fb-dark .cd-banner.critical .cd-banner-sub,body.fb-dark .cd-banner.critical
 
   // Pemanggilan API Google Apps Script TANPA cookie Google (credentials: 'omit') -> 100% bebas error multi-login!
   function apiGetForm(token, retryCount) {
-    var url = RESOLVED_API_URL + '?api=form-info&token=' + encodeURIComponent(token) + '&_t=' + Date.now();
-    return fetchWithTimeout(url, {
-      method: 'GET',
-      credentials: 'omit',
-      redirect: 'follow',
-      cache: 'no-store'
-    }, 18000).then(function (res) {
+    var reqPromise = null;
+    if (!retryCount && window.__SIAF_EARLY_FETCH && window.__SIAF_EARLY_FETCH.token === token && window.__SIAF_EARLY_FETCH.apiUrl === RESOLVED_API_URL) {
+      reqPromise = window.__SIAF_EARLY_FETCH.promise;
+      window.__SIAF_EARLY_FETCH = null;
+    } else {
+      var url = RESOLVED_API_URL + '?api=form-info&token=' + encodeURIComponent(token);
+      reqPromise = fetchWithTimeout(url, {
+        method: 'GET',
+        credentials: 'omit',
+        redirect: 'follow',
+        cache: 'no-store'
+      }, 15000);
+    }
+    return reqPromise.then(function (res) {
       return res.text().then(function (text) {
         var data = null;
         try { data = JSON.parse(text); } catch (ignore) {}
@@ -1237,7 +1273,7 @@ body.fb-dark .cd-banner.critical .cd-banner-sub,body.fb-dark .cd-banner.critical
       if (!raw) return null;
       var parsed = JSON.parse(raw);
       if (!parsed || !parsed.ts || !parsed.res || !parsed.res.form) return null;
-      if ((Date.now() - parsed.ts) > 20 * 60 * 1000) return null;
+      if ((Date.now() - parsed.ts) > 6 * 60 * 60 * 1000) return null;
       var st = parsed.res.form.statusInfo || {};
       var now = Date.now();
       // Jangan tampilkan cache basi bila batas jadwal buka/tutup sudah terlewati
@@ -1255,7 +1291,16 @@ body.fb-dark .cd-banner.critical .cd-banner-sub,body.fb-dark .cd-banner.critical
       var st = res.form.statusInfo || {};
       // Cache formulir terbuka atau terjadwal (tampilan instan SWR; kuota & status selalu disegarkan di latar belakang)
       if (!st.isOpen && st.code !== 'SCHEDULED') { clearPublicSchemaCache(tok); return; }
-      localStorage.setItem('SIAF_FB_SCHEMA_V2_' + String(tok || '').toLowerCase(), JSON.stringify({ ts: Date.now(), res: res }));
+      var key = 'SIAF_FB_SCHEMA_V2_' + String(tok || '').toLowerCase();
+      try {
+        localStorage.setItem(key, JSON.stringify({ ts: Date.now(), res: res }));
+      } catch (quotaErr) {
+        // Jika kuota localStorage penuh karena gambar header besar, simpan versi ringan tanpa dataUrl agar pertanyaan tetap tampil instan (0ms)
+        var lightRes = JSON.parse(JSON.stringify(res));
+        if (lightRes.form && lightRes.form.headerImage) lightRes.form.headerImage.dataUrl = '';
+        if (lightRes.form && lightRes.form.theme) lightRes.form.theme.headerImageData = '';
+        try { localStorage.setItem(key, JSON.stringify({ ts: Date.now(), res: lightRes })); } catch (ignoreLight) {}
+      }
     } catch (e) {}
   }
 
@@ -1365,11 +1410,18 @@ body.fb-dark .cd-banner.critical .cd-banner-sub,body.fb-dark .cd-banner.critical
       applyFormResponse(cachedRes, true);
     }
 
+    var slowTimer = !cachedRes ? setTimeout(function () {
+      var stSpan = document.querySelector('.skel-status span:last-child');
+      if (stSpan && !appState.form) stSpan.textContent = 'Menghubungkan ke server SIAF...';
+    }, 2400) : null;
+
     apiGetForm(TOKEN, 0)
       .then(function (res) {
+        if (slowTimer) clearTimeout(slowTimer);
         applyFormResponse(res, false);
       })
       .catch(function (err) {
+        if (slowTimer) clearTimeout(slowTimer);
         if (cachedRes && appState.form) return;
         renderStatusView(
           'err',
